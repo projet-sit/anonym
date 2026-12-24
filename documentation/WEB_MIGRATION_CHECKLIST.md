@@ -37,7 +37,8 @@
 
 ## Déploiement
 
-- [ ] Variables Vercel preview/production configurées.
+- [x] Projet Vercel créé, variables production configurées et frontend déployé.
+- [ ] Intégration GitHub Vercel installée pour les déploiements automatiques.
 - [ ] Backend Render déployé et healthcheck vérifié.
 - [x] Configuration Neon PostgreSQL avec SSL et migrations Flyway conservées préparée.
 - [ ] CORS production configuré avec l'origine frontend réelle.

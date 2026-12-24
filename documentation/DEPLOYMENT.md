@@ -224,3 +224,13 @@ docker exec anonym-postgres psql -U anonym_user -d anonym_db -c "UPDATE users SE
 - Aucune identité d'expéditeur exposée ; signature volontaire uniquement.
 - IP des expéditeurs hachée pour l'anti-spam, jamais renvoyée par l'API.
 - `forgot-password` ne révèle pas l'existence du compte et n'écrit aucun token dans les logs (envoi d'email à brancher).
+
+## 13. État du déploiement au 24 décembre 2026
+
+- GitHub : branche `migration/web-anonym` publiée sur `projet-sit/anonym`.
+- Vercel : projet `projet-sit/anonym-web` créé et déploiement production `Ready`.
+- URL frontend : `https://anonym-web.vercel.app`.
+- Backend attendu : `https://anonym-backend.onrender.com/api/v1`.
+- Render : Blueprint prêt, mais l'application doit encore être créée/appliquée depuis le dashboard avec les variables Neon.
+- Neon : projet/branche et identifiants doivent encore être sélectionnés dans la console ; aucun secret n'est stocké dans Git.
+- GitHub integration Vercel : à installer pour déclencher automatiquement les déploiements à chaque push.
