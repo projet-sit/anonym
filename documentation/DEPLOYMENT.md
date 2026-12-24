@@ -111,6 +111,8 @@ Neon remplace la base PostgreSQL managée Render. Le dépôt ne contient aucune 
 5. Fournir à Render `DATABASE_URL`, `DATABASE_USERNAME` et `DATABASE_PASSWORD` dans les variables secrètes.
 6. Vérifier les migrations Flyway avant chaque changement de schéma. Le démarrage utilise `ddl-auto=validate` et ne réinitialise pas les données.
 
+Le backend accepte directement la chaîne Neon `postgresql://...` : sa configuration production la convertit en URL JDBC sans exposer les identifiants dans l'URL JDBC finale.
+
 La migration existante `V1__initial_schema.sql` est conservée. Aucun nouveau script destructif n'a été ajouté pour cette migration Web.
 
 ## 5. Déploiement Render (Blueprint)
