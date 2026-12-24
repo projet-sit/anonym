@@ -2,7 +2,9 @@ spring:
   datasource:
     # DATABASE_URL doit être l'URL pooled Neon pour les requêtes de l'application.
     # Les variables DB_* restent un fallback de compatibilité local/legacy.
-    url: ${DATABASE_URL:jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}?sslmode=require}
+    # ProductionDataSourceConfig normalise l'URL Neon postgresql:// en JDBC.
+    # SPRING_DATASOURCE_URL permet de surcharger explicitement l'URL si nécessaire.
+    url: ${SPRING_DATASOURCE_URL:${DATABASE_URL:jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}?sslmode=require}}
     username: ${DATABASE_USERNAME:${DB_USER}}
     password: ${DATABASE_PASSWORD:${DB_PASSWORD}}
     hikari:
