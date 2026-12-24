@@ -1,0 +1,60 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: anonym-postgres
+    environment:
+      POSTGRES_DB: anonym_db
+      POSTGRES_USER: anonym_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-anonym_password}
+      PGDATA: /var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    volumes:
+      - anonym_postgres_data:/var/lib/postgresql/data
+    networks:
+      - anonym-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U anonym_user -d anonym_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ../anonym-backend
+      dockerfile: Dockerfile
+    container_name: anonym-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/anonym_db
+      SPRING_DATASOURCE_USERNAME: anonym_user
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-anonym_password}
+      JWT_SECRET: ${JWT_SECRET:-anonym-dev-secret-key-change-in-production-min-32-chars}
+      JWT_EXPIRATION: 900000
+      JWT_REFRESH_EXPIRATION: 604800000
+      APP_PUBLIC_BASE_URL: ${APP_PUBLIC_BASE_URL:-http://localhost:8081/api/v1}
+      APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-*}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      FCM_SERVER_KEY: ${FCM_SERVER_KEY:-}
+      FCM_PROJECT_ID: ${FCM_PROJECT_ID:-}
+      MTN_MOMO_API_KEY: ${MTN_MOMO_API_KEY:-}
+      MTN_MOMO_BASE_URL: ${MTN_MOMO_BASE_URL:-}
+      MOOV_MONEY_API_KEY: ${MOOV_MONEY_API_KEY:-}
+      MOOV_MONEY_BASE_URL: ${MOOV_MONEY_BASE_URL:-}
+    ports:
+      - "8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - anonym-network
+    restart: unless-stopped
+
+volumes:
+  anonym_postgres_data:
+
+networks:
+  anonym-network:
+    driver: bridge

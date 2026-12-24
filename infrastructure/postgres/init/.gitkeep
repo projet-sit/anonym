@@ -1,0 +1,2 @@
+# PostgreSQL initialization scripts are mounted from ./infrastructure/postgres/init/
+# Flyway migrations are located in anonym-backend/src/main/resources/db/migration/

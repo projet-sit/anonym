@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:tc:postgresql:16://localhost/anonym_db
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  flyway:
+    enabled: false
+
+jwt:
+  secret: test-secret-key-for-testing-only-minimum-32-characters-long
+  expiration: 300000
+  refresh-expiration: 3600000
+
+logging:
+  level:
+    com.anonym.backend: DEBUG

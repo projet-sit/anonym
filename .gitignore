@@ -1,0 +1,42 @@
+# --- Secrets / environnement ---
+.env
+.env.*
+*.pem
+*.key
+**/google-services.json
+**/GoogleService-Info.plist
+
+# --- Outils locaux (non versionnés) ---
+/apache-maven-*/
+/apache-maven-*.zip
+/*.ps1
+
+# --- Backend (Java / Maven) ---
+anonym-backend/target/
+*.class
+*.log
+
+# --- Frontend (Flutter / Dart) ---
+anonym-mobile/.dart_tool/
+anonym-mobile/.flutter-plugins
+anonym-mobile/.flutter-plugins-dependencies
+anonym-mobile/.packages
+anonym-mobile/build/
+anonym-mobile/.idea/
+anonym-mobile/android/.gradle/
+anonym-mobile/ios/Pods/
+anonym-mobile/ios/.symlinks/
+anonym-mobile/macos/Pods/
+anonym-mobile/linux/flutter/ephemeral/
+anonym-mobile/windows/flutter/ephemeral/
+anonym-mobile/web/.dart_tool/
+*.iml
+.pub-cache/
+.pub/
+
+# --- Divers ---
+node_modules/
+.DS_Store
+Thumbs.db
+*.tmp
+__pycache__/

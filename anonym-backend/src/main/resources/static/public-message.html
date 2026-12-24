@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message anonyme - ANONYM</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #6B21A8 0%, #A855F7 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .header { text-align: center; margin-bottom: 24px; }
+        .avatar {
+            width: 64px; height: 64px; border-radius: 50%;
+            background: #6B21A8; margin: 0 auto 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px; color: white; font-weight: 700;
+        }
+        h1 { color: #0F172A; font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+        p.subtitle { color: #64748B; font-size: 14px; margin-bottom: 24px; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; color: #0F172A; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+        textarea {
+            width: 100%; padding: 12px 16px; border: 2px solid #E2E8F0;
+            border-radius: 12px; font-size: 14px; font-family: inherit;
+            resize: vertical; min-height: 120px;
+        }
+        textarea:focus { outline: none; border-color: #6B21A8; }
+        .char-count { text-align: right; font-size: 12px; color: #94A3B8; margin-top: 4px; }
+        .options { margin: 20px 0; padding: 16px; background: #F8FAFC; border-radius: 12px; }
+        .option { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .option:last-child { margin-bottom: 0; }
+        .option input { accent-color: #6B21A8; }
+        .option label { font-size: 14px; color: #334155; margin: 0; cursor: pointer; font-weight: 500; }
+        #signedName {
+            width: 100%; padding: 8px 10px; border: 1px solid #E2E8F0;
+            border-radius: 6px; font-size: 13px; margin-top: 4px;
+        }
+        button.send {
+            width: 100%; padding: 16px; background: #6B21A8; color: white;
+            border: none; border-radius: 12px; font-size: 16px; font-weight: 700;
+            cursor: pointer; margin-top: 8px;
+        }
+        button.send:disabled { opacity: 0.6; cursor: not-allowed; }
+        button.send:hover:not(:disabled) { background: #4C1D95; }
+        .success { text-align: center; padding: 40px 20px; display: none; }
+        .success-check {
+            width: 64px; height: 64px; border-radius: 50%; background: #10B981;
+            margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 32px; font-weight: 700;
+        }
+        h2.success-title { color: #0F172A; font-size: 24px; font-weight: 700; margin-bottom: 12px; }
+        p.success-text { color: #64748B; font-size: 14px; }
+        .branding { text-align: center; margin-top: 24px; font-size: 12px; color: #94A3B8; letter-spacing: 1px; }
+        .error { color: #DC2626; font-size: 13px; margin-top: 10px; text-align: center; min-height: 18px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header" id="header">
+            <div class="avatar" id="avatar">?</div>
+            <h1 id="recipientName">Envoie un message anonyme</h1>
+            <p class="subtitle" id="subtitle">Dis ce que tu penses vraiment. Ton identité ne sera pas affichée avec ton message.</p>
+        </div>
+
+        <div id="formContainer">
+            <div class="form-group">
+                <label for="message">Votre message</label>
+                <textarea id="message" maxlength="500" placeholder="Écrivez votre message ici..."></textarea>
+                <div class="char-count"><span id="count">0</span>/500</div>
+            </div>
+
+            <div class="options">
+                <div class="option">
+                    <input type="radio" name="signature" id="anon" checked>
+                    <label for="anon">Envoyer anonymement</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="signature" id="signed">
+                    <label for="signed">Signer volontairement mon message</label>
+                </div>
+                <div class="option" id="signatureField" style="display: none; margin-left: 30px;">
+                    <label for="signedName" style="font-size: 13px; color: #64748B; font-weight: 500;">Votre nom (optionnel)</label>
+                    <input type="text" id="signedName" maxlength="100" placeholder="Votre nom">
+                </div>
+            </div>
+
+            <button class="send" id="sendBtn" type="button">Envoyer le message</button>
+            <div class="error" id="errorMsg" role="alert"></div>
+        </div>
+
+        <div class="success" id="success">
+            <div class="success-check">✓</div>
+            <h2 class="success-title">Message envoyé !</h2>
+            <p class="success-text">Votre message anonyme a été envoyé avec succès.</p>
+        </div>
+
+        <div class="branding">ANONYM - Messagerie anonyme</div>
+    </div>
+
+    <script>
+        // Le token public est le dernier segment de l'URL (/api/v1/u/{token})
+        const publicToken = decodeURIComponent(window.location.pathname.split('/').filter(Boolean).pop() || '');
+        // API servie sur la même origine que la page (fonctionne en local et sur Render)
+        const apiBase = window.location.origin + '/api/v1';
+
+        const recipientNameEl = document.getElementById('recipientName');
+        const avatarEl = document.getElementById('avatar');
+        const messageEl = document.getElementById('message');
+        const countEl = document.getElementById('count');
+        const sendBtn = document.getElementById('sendBtn');
+        const formContainer = document.getElementById('formContainer');
+        const successEl = document.getElementById('success');
+        const signedRadio = document.getElementById('signed');
+        const anonRadio = document.getElementById('anon');
+        const signatureField = document.getElementById('signatureField');
+        const signedNameInput = document.getElementById('signedName');
+        const errorMsg = document.getElementById('errorMsg');
+
+        messageEl.addEventListener('input', () => {
+            countEl.textContent = messageEl.value.length;
+        });
+
+        signedRadio.addEventListener('change', () => {
+            signatureField.style.display = signedRadio.checked ? 'flex' : 'none';
+            signatureField.style.flexDirection = 'column';
+        });
+        anonRadio.addEventListener('change', () => {
+            signatureField.style.display = 'none';
+        });
+
+        async function loadRecipient() {
+            if (!publicToken) {
+                showInvalidLink();
+                return;
+            }
+            try {
+                const response = await fetch(`${apiBase}/public/links/${encodeURIComponent(publicToken)}`);
+                if (!response.ok) throw new Error('Lien introuvable');
+                const recipientData = await response.json();
+
+                recipientNameEl.textContent = `Envoie un message anonyme à ${recipientData.username}`;
+                avatarEl.textContent = recipientData.username.charAt(0).toUpperCase();
+
+                if (!recipientData.isActive) {
+                    sendBtn.disabled = true;
+                    sendBtn.textContent = 'Ce lien est désactivé';
+                }
+            } catch (e) {
+                showInvalidLink();
+            }
+        }
+
+        function showInvalidLink() {
+            document.getElementById('header').innerHTML = `
+                <h1 style="color: #EF4444;">Lien invalide</h1>
+                <p style="color: #64748B;">Ce lien d'envoi de message n'existe pas ou est invalide.</p>
+            `;
+            sendBtn.disabled = true;
+            messageEl.disabled = true;
+        }
+
+        async function sendMessage() {
+            errorMsg.textContent = '';
+            const content = messageEl.value.trim();
+            if (!content) {
+                errorMsg.textContent = 'Veuillez écrire un message.';
+                return;
+            }
+            if (content.length > 500) {
+                errorMsg.textContent = 'Le message ne doit pas dépasser 500 caractères.';
+                return;
+            }
+
+            const isAnonymous = anonRadio.checked;
+            const senderSignature = isAnonymous ? null : (signedNameInput.value.trim() || null);
+
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Envoi en cours...';
+
+            try {
+                const response = await fetch(`${apiBase}/public/messages/${encodeURIComponent(publicToken)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content: content, senderSignature: senderSignature })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json().catch(() => ({}));
+                    throw new Error(error.message || 'Erreur lors de l\'envoi');
+                }
+
+                formContainer.style.display = 'none';
+                successEl.style.display = 'block';
+            } catch (e) {
+                errorMsg.textContent = e.message || 'Erreur lors de l\'envoi';
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Envoyer le message';
+            }
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        loadRecipient();
+    </script>
+</body>
+</html>
