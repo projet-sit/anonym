@@ -28,7 +28,7 @@ services:
       # URL publique du backend (utilisée pour les liens /u/{token} et QR codes).
       # À adapter si Render attribue un autre sous-domaine au service.
       - key: APP_PUBLIC_BASE_URL
-        value: https://anonym-backend.onrender.com/api/v1
+        value: https://anonym-0x30.onrender.com/api/v1
       - key: APP_FRONTEND_BASE_URL
         sync: false
       # Origines frontend exactes, séparées par des virgules.
