@@ -34,8 +34,17 @@ anonym-mobile/web/.dart_tool/
 .pub-cache/
 .pub/
 
+# --- Frontend Web ---
+anonym-web/node_modules/
+anonym-web/.next/
+anonym-web/test-results/
+anonym-web/playwright-report/
+anonym-web/tsconfig.tsbuildinfo
+
 # --- Divers ---
 node_modules/
+.next/
+anonym-web/.next/
 .DS_Store
 Thumbs.db
 *.tmp

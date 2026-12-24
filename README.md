@@ -14,6 +14,7 @@ Application de messagerie anonyme : chaque utilisateur dispose d'un lien personn
 ```
 Anonym/
 ├── anonym-mobile/          # Application Flutter (Riverpod, GoRouter, Dio, WebSocket, qr_flutter)
+├── anonym-web/             # Frontend Web Next.js / React / TypeScript (cible Vercel)
 ├── anonym-backend/         # API Java 21 / Spring Boot 3.3.4 (JWT, STOMP, JPA, Flyway, springdoc)
 ├── infrastructure/         # docker-compose.yml (PostgreSQL 16 + backend)
 ├── documentation/          # Documentation technique
@@ -29,6 +30,11 @@ Anonym/
 - **Riverpod** (état), **GoRouter** (navigation), **Dio** (HTTP + refresh token single-flight), **web_socket_channel** (notifications temps réel), **qr_flutter** (QR code), **google_fonts**, **flutter_secure_storage**
 - Export PNG 1080 px via `RepaintBoundary.toImage` + téléchargement Blob (web)
 - FCM : non configuré (les notifications passent par WebSocket + persistance en base)
+
+### Frontend Web (`anonym-web`)
+- Next.js App Router, React, TypeScript, Tailwind CSS, React Hook Form, Zod, TanStack Query, Lucide React
+- Page publique `/u/[username]`, authentification Web, dashboard responsive, inbox, WebSocket et export PNG
+- Déploiement cible : Vercel ; `NEXT_PUBLIC_API_URL` et `NEXT_PUBLIC_APP_URL` sont configurables par environnement
 
 ### Backend (`anonym-backend`)
 - **Java 21**, **Spring Boot 3.3.4**, **Spring Security** (JWT access 15 min + refresh 7 j avec rotation/révocation), **BCrypt**
@@ -96,6 +102,11 @@ node E:\Anonym\scripts\admin-smoke-test.mjs <admin_username> <admin_password>
 - **Temps réel** : WebSocket authentifié par JWT, notification poussée + persistée, rafraîchissement de l'UI
 
 ## 📄 Documentation
+
+- `documentation/AUDIT_WEB_MIGRATION.md` — Audit initial de la migration Web
+- `docs/superpowers/specs/2026-12-24-anonym-web-migration-design.md` — Conception validée
+- `docs/superpowers/plans/2026-12-24-anonym-web-migration-plan.md` — Plan d'implémentation
+- `documentation/WEB_MIGRATION_CHECKLIST.md` — Checklist de suivi
 
 - `documentation/PLAN_TECHNIQUE.md` — Plan technique
 - `documentation/ARCHITECTURE.md` — Décisions d'architecture

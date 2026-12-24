@@ -2,6 +2,7 @@ package com.anonym.backend.profile;
 
 import java.time.Instant;
 import java.util.UUID;
+import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 
 /**
@@ -23,6 +24,8 @@ class ProfileResponse {
 @Data
 class UpdateProfileRequest {
 
+    @Pattern(regexp = "^[A-Za-z0-9_]{3,50}$", message = "Le nom d'utilisateur doit contenir 3 à 50 caractères alphanumériques ou underscore")
+    private String username;
     private String displayName;
     private String biography;
     private String avatarUrl;

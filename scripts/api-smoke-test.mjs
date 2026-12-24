@@ -135,6 +135,13 @@ let linkToken = null;
   check('infos publiques : username seulement, pas d\'email', r.json?.username === username && !('email' in (r.json || {})), JSON.stringify(r.json));
 }
 
+// 12b. Profil public canonique par username
+{
+  const r = await api('GET', `/public/profiles/${username}`);
+  check('GET /public/profiles/{username} = 200', r.status === 200, `status=${r.status} ${r.text.slice(0, 200)}`);
+  check('profil public sans email', r.json?.username === username && !('email' in (r.json || {})), JSON.stringify(r.json));
+}
+
 // 13. Envoi de messages anonymes (public, sans compte)
 let msgIds = [];
 {

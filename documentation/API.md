@@ -97,6 +97,11 @@ Suppression du compte utilisateur (authentifié).
 
 ## Profil et Liens
 
+### GET /public/profiles/{username}
+Retourne le profil public non sensible utilisé par le frontend Web : `username`, `displayName`, `avatarUrl`, `biography` et `isActive`. Aucun email, IP ou identifiant d'expéditeur n'est renvoyé.
+
+Les routes publiques `/public/links/{identifier}` et `/public/messages/{identifier}` acceptent le username canonique et les anciens `publicToken` afin de préserver les liens existants.
+
 ### GET /users/me
 Récupérer le profil de l'utilisateur connecté (authentifié).
 
@@ -127,6 +132,12 @@ Activer ou désactiver temporairement la réception de messages (authentifié).
   "active": false
 }
 ```
+
+### GET /users/me/settings
+Retourne les préférences synchronisées du compte (`theme`, `notificationPreferences`, `privacyPreferences`).
+
+### PATCH /users/me/settings
+Met à jour les préférences existantes. Le thème accepté est `light`, `dark` ou `system`.
 
 ---
 

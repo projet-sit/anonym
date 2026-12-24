@@ -1,0 +1,21 @@
+ 'use client';
+import Link from 'next/link';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowRight, Copy, Inbox, Link2 } from 'lucide-react';
+import { AnonymButton } from '@/components/anonym/anonym-button';
+import { AnonymCard } from '@/components/anonym/anonym-card';
+import { getMyProfile } from '@/lib/api/auth';
+import { getMyLink, getMessages } from '@/lib/api/private';
+import { getFrenchError } from '@/lib/api/errors';
+
+export default function DashboardPage() {
+  const profile = useQuery({ queryKey: ['profile'], queryFn: getMyProfile });
+  const link = useQuery({ queryKey: ['anonymous-link'], queryFn: getMyLink });
+  const messages = useQuery({ queryKey: ['messages', 'dashboard'], queryFn: () => getMessages({ size: 5 }) });
+  const [copied, setCopied] = useState(false);
+  const copyLink = async () => { if (!link.data?.linkUrl) return; try { await navigator.clipboard.writeText(link.data.linkUrl); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { setCopied(false); } };
+  if (profile.isError || link.isError || messages.isError) return <AnonymCard><p className="font-semibold">Impossible de charger tes données.</p><p className="mt-2 text-sm text-[var(--anonym-muted)]">{getFrenchError(profile.error || link.error || messages.error)}</p></AnonymCard>;
+  const displayName = profile.data?.displayName || profile.data?.username || 'toi';
+  return <div className="space-y-6"><div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"><div><p className="text-sm text-[var(--anonym-muted)]">Bonjour,</p><h1 className="text-3xl font-bold tracking-tight">{profile.isLoading ? 'Bienvenue sur ANONYM' : `Bienvenue, ${displayName}`}</h1></div><Link href="/messages"><AnonymButton variant="outline">Voir mes messages <ArrowRight size={16} aria-hidden="true" /></AnonymButton></Link></div><div className="grid gap-4 sm:grid-cols-2"><AnonymCard><Inbox className="text-[var(--anonym-primary)]" size={22} aria-hidden="true" /><p className="mt-4 text-3xl font-bold">{messages.data?.totalElements ?? '—'}</p><p className="mt-1 text-sm text-[var(--anonym-muted)]">Messages reçus</p></AnonymCard><AnonymCard><Inbox className="text-[var(--anonym-secondary)]" size={22} aria-hidden="true" /><p className="mt-4 text-3xl font-bold">{messages.data?.content.filter((message) => !message.isRead).length ?? '—'}</p><p className="mt-1 text-sm text-[var(--anonym-muted)]">Non lus récents</p></AnonymCard></div><AnonymCard className="overflow-hidden bg-gradient-to-br from-purple-900 to-purple-700 text-white"><div className="flex items-center gap-2 text-sm font-semibold text-purple-200"><Link2 size={17} aria-hidden="true" /> Ton lien personnel</div><p className="mt-4 break-all rounded-lg bg-white/10 px-4 py-3 text-sm text-purple-50">{link.isLoading ? 'Chargement...' : link.data?.linkUrl}</p><div className="mt-4 flex flex-col gap-3 sm:flex-row"><AnonymButton onClick={copyLink} className="bg-white text-[var(--anonym-primary)] hover:bg-purple-50"><Copy size={16} aria-hidden="true" /> {copied ? 'Lien copié' : 'Copier le lien'}</AnonymButton><Link href="/profile"><AnonymButton variant="ghost" className="text-white hover:bg-white/10 hover:text-white">Gérer mon profil</AnonymButton></Link></div></AnonymCard><section><div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">Activité récente</h2><Link className="text-sm font-semibold text-[var(--anonym-primary)]" href="/messages">Tout voir</Link></div>{messages.data?.content.length ? <AnonymCard className="divide-y divide-[var(--anonym-border)] p-0">{messages.data.content.map((message) => <Link key={message.id} href="/messages" className="block p-4 hover:bg-purple-50/50 dark:hover:bg-purple-950/20"><p className="line-clamp-2 text-sm">{message.content}</p><span className="mt-2 block text-xs text-[var(--anonym-muted)]">{message.isRead ? 'Lu' : 'Non lu'}</span></Link>)}</AnonymCard> : <AnonymCard className="flex min-h-40 flex-col items-center justify-center text-center"><Inbox className="text-[var(--anonym-primary-light)]" size={32} aria-hidden="true" /><p className="mt-3 font-semibold">Aucun message pour le moment</p><p className="mt-1 text-sm text-[var(--anonym-muted)]">Partage ton lien pour commencer à recevoir des messages.</p></AnonymCard>}</section></div>;
+}

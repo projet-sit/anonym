@@ -3,6 +3,9 @@ package com.anonym.backend.publicapi;
 import com.anonym.backend.anonymouslink.AnonymousLink;
 import com.anonym.backend.anonymouslink.AnonymousLinkRepository;
 import com.anonym.backend.auth.User;
+import com.anonym.backend.auth.UserRepository;
+import com.anonym.backend.user.profile.UserProfile;
+import com.anonym.backend.user.profile.UserProfileRepository;
 import com.anonym.backend.common.BusinessException;
 import com.anonym.backend.message.MessageResponse;
 import com.anonym.backend.message.MessageService;
@@ -29,14 +32,20 @@ import java.util.UUID;
 public class PublicMessageController {
 
     private final AnonymousLinkRepository anonymousLinkRepository;
+    private final UserRepository userRepository;
+    private final UserProfileRepository userProfileRepository;
     private final MessageService messageService;
 
-    @Value("${app.public-base-url:http://localhost:8081/api/v1}")
+    @Value("${app.frontend-base-url:http://localhost:3000}")
     private String publicBaseUrl;
 
     public PublicMessageController(AnonymousLinkRepository anonymousLinkRepository,
+                                   UserRepository userRepository,
+                                   UserProfileRepository userProfileRepository,
                                    MessageService messageService) {
         this.anonymousLinkRepository = anonymousLinkRepository;
+        this.userRepository = userRepository;
+        this.userProfileRepository = userProfileRepository;
         this.messageService = messageService;
     }
 
@@ -45,10 +54,29 @@ public class PublicMessageController {
      */
     @GetMapping("/links/{publicToken}")
     public ResponseEntity<PublicLinkInfo> getLinkInfo(@PathVariable String publicToken) {
-        AnonymousLink link = anonymousLinkRepository.findByPublicTokenWithUser(publicToken)
-            .orElseThrow(() -> new BusinessException("Lien introuvable", HttpStatus.NOT_FOUND, "LINK_NOT_FOUND"));
+        AnonymousLink link = resolveLink(publicToken);
 
         return ResponseEntity.ok(new PublicLinkInfo(link.getUser().getUsername(), link.getIsActive()));
+    }
+
+    /**
+     * Profil public utilisé par le frontend Web et les crawlers sociaux.
+     * Aucun email, identifiant technique ou donnée d'expéditeur n'est renvoyé.
+     */
+    @GetMapping("/profiles/{username}")
+    public ResponseEntity<PublicProfile> getPublicProfile(@PathVariable String username) {
+        User user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new BusinessException("Profil introuvable", HttpStatus.NOT_FOUND, "PROFILE_NOT_FOUND"));
+        AnonymousLink link = anonymousLinkRepository.findByUserId(user.getId())
+            .orElseThrow(() -> new BusinessException("Lien introuvable", HttpStatus.NOT_FOUND, "LINK_NOT_FOUND"));
+        UserProfile profile = userProfileRepository.findByUserId(user.getId()).orElse(null);
+        return ResponseEntity.ok(new PublicProfile(
+            user.getUsername(),
+            profile == null ? null : profile.getDisplayName(),
+            profile == null ? null : profile.getAvatarUrl(),
+            profile == null ? null : profile.getBiography(),
+            Boolean.TRUE.equals(link.getIsActive())
+        ));
     }
 
     /**
@@ -62,7 +90,7 @@ public class PublicMessageController {
             HttpServletRequest httpRequest) {
 
         MessageResponse response = messageService.sendMessage(
-            publicToken, request, hashClientIp(httpRequest));
+            resolveLink(publicToken).getPublicToken(), request, hashClientIp(httpRequest));
         return ResponseEntity.status(HttpStatus.CREATED).body(
             new MessageSendConfirmation("Message envoyé avec succès", response.getId())
         );
@@ -73,8 +101,7 @@ public class PublicMessageController {
      */
     @GetMapping("/messages/{publicToken}/page")
     public ResponseEntity<PublicPageData> getPageData(@PathVariable String publicToken) {
-        AnonymousLink link = anonymousLinkRepository.findByPublicTokenWithUser(publicToken)
-            .orElseThrow(() -> new BusinessException("Lien introuvable", HttpStatus.NOT_FOUND, "LINK_NOT_FOUND"));
+        AnonymousLink link = resolveLink(publicToken);
 
         if (!Boolean.TRUE.equals(link.getIsActive())) {
             throw new BusinessException("Lien désactivé", HttpStatus.FORBIDDEN, "LINK_INACTIVE");
@@ -85,7 +112,7 @@ public class PublicMessageController {
         PublicPageData page = new PublicPageData(
             user.getUsername(),
             null,
-            base + "/u/" + publicToken
+            base + "/u/" + user.getUsername()
         );
         return ResponseEntity.ok(page);
     }
@@ -103,8 +130,16 @@ public class PublicMessageController {
         }
     }
 
+    private AnonymousLink resolveLink(String identifier) {
+        return anonymousLinkRepository.findByPublicTokenWithUser(identifier)
+            .orElseGet(() -> userRepository.findByUsername(identifier)
+                .flatMap(user -> anonymousLinkRepository.findByUserId(user.getId()))
+                .orElseThrow(() -> new BusinessException("Lien introuvable", HttpStatus.NOT_FOUND, "LINK_NOT_FOUND")));
+    }
+
     // DTOs publics (aucune donnée sensible)
     public record PublicLinkInfo(String username, Boolean isActive) {}
+    public record PublicProfile(String username, String displayName, String avatarUrl, String biography, Boolean isActive) {}
     public record MessageSendConfirmation(String message, UUID messageId) {}
     public record PublicPageData(String recipientName, String avatarUrl, String linkUrl) {}
 }

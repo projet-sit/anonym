@@ -1,8 +1,13 @@
 spring:
   datasource:
-    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}
-    username: ${DB_USER}
-    password: ${DB_PASSWORD}
+    # DATABASE_URL doit être l'URL pooled Neon pour les requêtes de l'application.
+    # Les variables DB_* restent un fallback de compatibilité local/legacy.
+    url: ${DATABASE_URL:jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}?sslmode=require}
+    username: ${DATABASE_USERNAME:${DB_USER}}
+    password: ${DATABASE_PASSWORD:${DB_PASSWORD}}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:10}
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -15,6 +20,12 @@ server:
 
 jwt:
   secret: ${JWT_SECRET}
+
+app:
+  frontend-base-url: ${APP_FRONTEND_BASE_URL}
+  auth-cookie:
+    secure: ${AUTH_COOKIE_SECURE:true}
+    same-site: ${AUTH_COOKIE_SAME_SITE:None}
 
 logging:
   level:

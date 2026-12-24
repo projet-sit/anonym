@@ -23,7 +23,7 @@ import org.springframework.stereotype.Service;
 @Transactional(readOnly = true)
 public class ProfileService {
 
-    @Value("${app.public-base-url:http://localhost:8081/api/v1}")
+    @Value("${app.frontend-base-url:http://localhost:3000}")
     private String publicBaseUrl;
 
     private final UserRepository userRepository;
@@ -47,6 +47,14 @@ public class ProfileService {
                 .orElseThrow(() -> new BusinessException("Utilisateur non trouv\u00e9", HttpStatus.NOT_FOUND));
         UserProfile profile = userProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new BusinessException("Profil non trouv\u00e9", HttpStatus.NOT_FOUND));
+        if (request.getUsername() != null && !request.getUsername().isBlank()
+                && !request.getUsername().equals(user.getUsername())) {
+            if (userRepository.existsByUsername(request.getUsername())) {
+                throw new BusinessException("Ce nom d'utilisateur est déjà pris", HttpStatus.CONFLICT, "USERNAME_EXISTS");
+            }
+            user.setUsername(request.getUsername());
+            userRepository.save(user);
+        }
         profile.setDisplayName(request.getDisplayName());
         profile.setBiography(request.getBiography());
         profile.setAvatarUrl(request.getAvatarUrl());

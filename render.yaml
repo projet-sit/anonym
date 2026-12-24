@@ -1,12 +1,6 @@
-# Blueprint Render pour ANONYM (backend Spring Boot + PostgreSQL managé).
+# Blueprint Render pour ANONYM (backend Spring Boot connecté à Neon PostgreSQL).
 # Déploiement : Render Dashboard > New + > Blueprint > sélectionner ce dépôt.
 # Doc complète : documentation/DEPLOYMENT.md
-databases:
-  - name: anonym-db
-    databaseName: anonym_db
-    user: anonym_user
-    plan: free
-
 services:
   - type: web
     name: anonym-backend
@@ -21,36 +15,30 @@ services:
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
-      - key: DB_HOST
-        fromDatabase:
-          name: anonym-db
-          property: host
-      - key: DB_PORT
-        fromDatabase:
-          name: anonym-db
-          property: port
-      - key: DB_NAME
-        fromDatabase:
-          name: anonym-db
-          property: database
-      - key: DB_USER
-        fromDatabase:
-          name: anonym-db
-          property: user
-      - key: DB_PASSWORD
-        fromDatabase:
-          name: anonym-db
-          property: password
+      # Fournir les trois valeurs depuis Neon dans Render (aucun secret dans Git).
+      # Utiliser l'URL pooled Neon pour le trafic applicatif.
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       # URL publique du backend (utilisée pour les liens /u/{token} et QR codes).
       # À adapter si Render attribue un autre sous-domaine au service.
       - key: APP_PUBLIC_BASE_URL
         value: https://anonym-backend.onrender.com/api/v1
-      # Origines autorisées pour le front Flutter web (séparées par des virgules).
-      # "*" fonctionne pour le test ; restreindre en production réelle.
+      - key: APP_FRONTEND_BASE_URL
+        sync: false
+      # Origines frontend exactes, séparées par des virgules.
+      # Exemple : https://anonym.app,https://anonym-web.vercel.app
       - key: APP_CORS_ALLOWED_ORIGINS
-        value: "*"
+        sync: false
+      - key: AUTH_COOKIE_SECURE
+        value: "true"
+      - key: AUTH_COOKIE_SAME_SITE
+        value: "None"
       # Compte administrateur créé au démarrage (laisser vide pour ne pas en créer).
       - key: ADMIN_USERNAME
         sync: false
