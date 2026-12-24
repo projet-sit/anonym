@@ -12,7 +12,6 @@ import lombok.Data;
 @Data
 public class RegisterRequest {
 
-    @NotBlank(message = "L'email est requis")
     @Email(message = "Format d'email invalide")
     private String email;
 
@@ -22,6 +21,5 @@ public class RegisterRequest {
     private String username;
 
     @NotBlank(message = "Le mot de passe est requis")
-    @Size(min = 8, message = "Le mot de passe doit contenir au moins 8 caractères")
     private String password;
 }

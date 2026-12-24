@@ -7,8 +7,8 @@ export async function login(emailOrUsername: string, password: string) {
   return result;
 }
 
-export async function register(email: string, username: string, password: string) {
-  const result = await api.post<AuthResponse>('/auth/register', { email, username, password });
+export async function register(username: string, password: string) {
+  const result = await api.post<AuthResponse>('/auth/register', { username, password });
   setAccessToken(result.accessToken);
   return result;
 }

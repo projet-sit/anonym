@@ -18,6 +18,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 
@@ -59,7 +60,11 @@ public class AuthService {
     }
 
     public AuthResponse register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.getEmail())) {
+        String registrationEmail = request.getEmail();
+        if (registrationEmail == null || registrationEmail.isBlank()) {
+            registrationEmail = request.getUsername().toLowerCase(Locale.ROOT) + "@accounts.anonym.local";
+        }
+        if (userRepository.existsByEmail(registrationEmail)) {
             throw new BusinessException("Cet email est déjà utilisé", HttpStatus.CONFLICT, "EMAIL_EXISTS");
         }
         if (userRepository.existsByUsername(request.getUsername())) {
@@ -67,7 +72,7 @@ public class AuthService {
         }
 
         User user = new User();
-        user.setEmail(request.getEmail());
+        user.setEmail(registrationEmail);
         user.setUsername(request.getUsername());
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         user.setAccountStatus(User.AccountStatus.ACTIVE);
